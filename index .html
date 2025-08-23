@@ -1,0 +1,680 @@
+<!-- ===== Part 1: DOCTYPE, HEAD, Styles =====
+Paste this as the very first content of index.html
+================================================= -->
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>SpeFix / Cryet — Video Player SPA</title>
+
+<!-- Icons (Font Awesome) -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+<style>
+  :root{
+    --primary:#1e3a8a;
+    --accent:#00bfff;
+    --card:#ffffff;
+    --light-bg:#f4f6fa;
+    --text:#0b1220;
+    --muted:#6b7280;
+    --accent-2: #86b28a;
+    --accent-1: #dbeea8;
+  }
+  /* Light mode defaults */
+  body{font-family: 'Poppins',sans-serif;margin:0;background:var(--light-bg);color:var(--text);-webkit-font-smoothing:antialiased}
+  /* Dark mode class toggles */
+  body.dark { background:#0b1220; color:#e6eef8;}
+  body.dark .card { background:#0b1220; color:#e6eef8; box-shadow: 0 6px 18px rgba(0,0,0,0.6); }
+  a{text-decoration:none;color:inherit}
+
+  /* Header (SpeFix style) */
+  .site-header{
+    display:flex;align-items:center;justify-content:space-between;padding:12px 14px;
+    background: linear-gradient(90deg, var(--accent-1), var(--accent-2));
+    position:sticky;top:0;z-index:1000;box-shadow:0 3px 10px rgba(0,0,0,0.06)
+  }
+  .header-left{display:flex;align-items:center;gap:12px}
+  .menu-btn{background:transparent;border:0;font-size:20px;cursor:pointer}
+  .brand{display:flex;align-items:center;gap:10px;color:var(--text)}
+  .brand-logo{width:64px;height:44px;border-radius:6px;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;color:#111}
+  .brand-title{font-weight:800;font-size:20px;letter-spacing:0.4px}
+  .header-center{flex:1;display:flex;justify-content:center;min-width:0;padding:0 12px}
+  .search-wrap{display:flex;align-items:center;width:520px;max-width:86%;background:var(--card);padding:6px 10px;border-radius:28px;box-shadow:0 6px 20px rgba(0,0,0,0.06)}
+  .search-wrap input{border:0;outline:0;padding:8px;font-size:15px;background:transparent;flex:1}
+  .search-wrap button{border:0;background:transparent;font-size:16px;cursor:pointer;color:var(--muted)}
+  .header-right{display:flex;align-items:center;gap:10px}
+  .icon-btn{background:transparent;border:0;font-size:20px;cursor:pointer;position:relative}
+  .notif-dot{position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:#ff3b30;box-shadow:0 0 0 2px rgba(255,255,255,0.6)}
+
+  /* Main layout */
+  .container{max-width:1200px;margin:18px auto;padding:0 14px}
+  .hidden{display:none}
+
+  /* Grid of thumbnails (16:9) */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+  .video-card{background:var(--card);border-radius:10px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,0.06);cursor:pointer;display:flex;flex-direction:column;transition:transform .18s ease,box-shadow .18s ease}
+  .video-card:hover{transform:translateY(-6px);box-shadow:0 14px 30px rgba(0,0,0,0.12)}
+  .thumb{width:100%;position:relative;background:#ddd}
+  /* 16:9 container using aspect-ratio where supported */
+  .thumb > img{width:100%;height:100%;object-fit:cover;display:block}
+  .aspect-16-9{aspect-ratio:16/9;background:#ccc}
+
+  .vmeta{padding:12px;display:flex;flex-direction:column;gap:8px}
+  .vtitle{font-weight:700;font-size:15px}
+  .category{display:inline-block;padding:6px 10px;border-radius:999px;font-size:12px;background:rgba(30,58,138,0.08);color:var(--primary);width:max-content}
+  .muted{color:var(--muted);font-size:13px}
+
+  /* Player page */
+  .player-wrap{background:var(--card);border-radius:10px;padding:12px;box-shadow:0 8px 30px rgba(0,0,0,0.08)}
+  video{width:100%;border-radius:8px;background:black}
+  .controls-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+  .btn{padding:8px 12px;border-radius:8px;border:0;cursor:pointer}
+  .btn.like{background:#16a34a;color:#fff}
+  .btn.dislike{background:#ef4444;color:#fff}
+  .btn.download{background:#0ea5e9;color:#fff}
+  .btn.share{background:#7c3aed;color:#fff}
+  .desc{margin-top:12px;line-height:1.6;color:var(--muted)}
+
+  /* Related grid smaller thumbs */
+  .related-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:12px}
+  .related-card{background:var(--card);border-radius:8px;overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,0.06);cursor:pointer}
+  .related-thumb{aspect-ratio:16/9;width:100%;object-fit:cover;display:block}
+
+  /* Comments */
+  .comment-box{margin-top:12px}
+  textarea{width:100%;min-height:90px;padding:10px;border-radius:8px;border:1px solid rgba(0,0,0,0.08);resize:vertical}
+  .comment-list{margin-top:10px;display:flex;flex-direction:column;gap:10px}
+  .comment-item{background:rgba(0,0,0,0.03);padding:10px;border-radius:8px;font-size:14px}
+
+  /* Downloads page */
+  .downloads-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+
+  /* Footer */
+  footer{margin:22px 0 40px;padding:16px;text-align:center;background:transparent;color:var(--muted)}
+
+  /* Responsive tweaks */
+  @media(max-width:900px){ .search-wrap{width:360px} .grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))} }
+  @media(max-width:640px){
+    .header-center{display:none}
+    .brand-title{font-size:16px}
+    .grid{grid-template-columns:repeat(2,1fr)}
+    .related-grid{grid-template-columns:repeat(2,1fr)}
+  }
+</style>
+</head>
+<body>
+<!-- Paste Part-2 next -->
+<!-- ===== Part 2: Header + Home view start =====
+Paste this immediately after Part-1 (inside <body>)
+================================================= -->
+<!-- Header -->
+<header class="site-header" role="banner">
+  <div class="header-left">
+    <button class="menu-btn" onclick="toggleMenu()" aria-label="Menu"><i class="fas fa-bars"></i></button>
+    <a class="brand" href="#" onclick="showView('home')">
+      <div class="brand-logo">▶</div>
+      <div class="brand-title">SpeFix</div>
+    </a>
+  </div>
+
+  <div class="header-center" aria-hidden="false">
+    <div class="search-wrap" role="search">
+      <input id="searchInput" type="search" placeholder="यहाँ खोजें... (movie, story, serial)">
+      <button onclick="filterSearch()"><i class="fas fa-search"></i></button>
+    </div>
+  </div>
+
+  <div class="header-right">
+    <button class="icon-btn" title="Downloads" onclick="showView('downloads')"><i class="fas fa-download"></i></button>
+    <button class="icon-btn" title="Notifications" onclick="toggleNotif()">
+      <i class="fas fa-bell"></i><span id="notifDot" class="notif-dot" style="display:none"></span>
+    </button>
+    <button class="icon-btn" title="Profile" onclick="openProfile()"><i class="fas fa-user-circle"></i></button>
+    <button class="icon-btn" id="themeToggle" title="Toggle dark mode" onclick="toggleDarkMode()"><i class="fas fa-moon"></i></button>
+  </div>
+</header>
+
+<!-- Container -->
+<div class="container">
+
+  <!-- HOME VIEW -->
+  <section id="home" class="view">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <h2 style="margin:0">न्यू & ट्रेंडिंग</h2>
+      <div class="muted">Movies • Stories • Serials</div>
+    </div>
+
+    <div id="grid" class="grid">
+      <!-- populated by JS -->
+    </div>
+  </section>
+
+<!-- Paste Part-3 next -->
+<!-- ===== Part 3: Video view, Related, Downloads view =====
+Paste this immediately after Part-2
+================================================= -->
+  <!-- VIDEO VIEW (hidden initially) -->
+  <section id="video" class="view hidden">
+    <button onclick="showView('home')" style="background:none;border:0;color:var(--accent);cursor:pointer;margin-bottom:8px">
+      <i class="fas fa-arrow-left"></i> Back to Home
+    </button>
+
+    <div class="player-wrap">
+      <video id="player" controls controlsList="nodownload nofullscreen noremoteplayback" playsinline webkit-playsinline>
+        <source id="playerSource" src="" type="video/mp4">
+        आपका ब्राउज़र वीडियो टैग को सपोर्ट नहीं करता।
+      </video>
+
+      <!-- watermark overlay -->
+      <div id="watermark" style="position:relative;margin-top:8px;font-size:12px;color:var(--muted)">
+        <span id="watermarkText"></span>
+      </div>
+
+      <div class="controls-row">
+        <button class="btn like" id="likeBtn"><i class="fas fa-thumbs-up"></i> Like <span id="likeCount">0</span></button>
+        <button class="btn dislike" id="dislikeBtn"><i class="fas fa-thumbs-down"></i> Dislike <span id="dislikeCount">0</span></button>
+
+        <button class="btn download" id="downloadBtn"><i class="fas fa-download"></i> Download</button>
+
+        <div style="margin-left:auto;display:flex;gap:8px">
+          <button class="btn share" id="shareBtn"><i class="fas fa-share-alt"></i> Share</button>
+          <div id="shareOptions" style="display:none;padding:6px;background:var(--card);border-radius:8px;box-shadow:0 6px 12px rgba(0,0,0,0.06)">
+            <button onclick="shareWhatsApp()" class="btn" style="background:#25D366;color:#fff;border-radius:6px"><i class="fab fa-whatsapp"></i> WhatsApp</button>
+            <button onclick="copyLink()" class="btn" style="background:#111;color:#fff;border-radius:6px"><i class="fas fa-link"></i> Copy Link</button>
+          </div>
+        </div>
+      </div>
+
+      <h3 id="videoTitle" style="margin-top:12px"></h3>
+      <p class="desc" id="videoDesc"></p>
+
+      <!-- Comments -->
+      <div class="comment-box">
+        <textarea id="commentText" placeholder="अपनी टिप्पणी लिखें..."></textarea>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn" style="background:#0ea5e9;color:#fff;border-radius:8px" onclick="addComment()">Post Comment</button>
+          <button class="btn" style="background:#ddd;border-radius:8px" onclick="loadComments()">Refresh</button>
+        </div>
+        <div id="commentsList" class="comment-list"></div>
+      </div>
+    </div>
+
+    <!-- Related -->
+    <div style="margin-top:18px">
+      <h3>संबंधित वीडियोज़</h3>
+      <div id="relatedGrid" class="related-grid"></div>
+    </div>
+  </section>
+
+  <!-- DOWNLOADS VIEW -->
+  <section id="downloads" class="view hidden">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <h2>My Downloads</h2>
+      <div class="muted">Saved locally in your browser</div>
+    </div>
+
+    <div id="downloadsGrid" class="downloads-grid" style="margin-top:12px"></div>
+  </section>
+
+</div> <!-- container end -->
+
+<!-- Paste Part-4 next -->
+<!-- ===== Part 4: Profile modal + helpers + footer =====
+Paste this immediately after Part-3
+================================================= -->
+<!-- Profile modal -->
+<div id="profileModal" class="hidden" style="position:fixed;inset:12% 12% auto auto;z-index:2000">
+  <div style="background:var(--card);padding:16px;border-radius:10px;box-shadow:0 10px 40px rgba(0,0,0,0.2);min-width:260px">
+    <h3>लॉग इन / प्रोफ़ाइल</h3>
+    <p class="muted">Demo local profile — कोई backend नहीं</p>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <input id="userName" placeholder="नाम" style="flex:1;padding:8px;border-radius:6px;border:1px solid rgba(0,0,0,0.08)">
+      <button onclick="saveProfile()" class="btn" style="background:#10b981;color:#fff">Save</button>
+    </div>
+    <div style="text-align:right;margin-top:8px"><button onclick="closeProfile()" class="btn" style="background:#ddd">Close</button></div>
+  </div>
+</div>
+
+<!-- tiny helper area for copy link -->
+<textarea id="copyHelper" style="position:fixed;left:-9999px;top:-9999px"></textarea>
+
+<footer>
+  <div style="max-width:1100px;margin:0 auto;padding:0 14px">
+    <div style="display:flex;flex-direction:column;gap:8px;align-items:center">
+      <div>© <strong>SpeFix</strong> 2025</div>
+      <div class="muted">Video player demo — files saved only in browser (IndexedDB)</div>
+    </div>
+  </div>
+</footer>
+
+<!-- Paste Part-5 next -->
+<!-- ===== Part 5: JS - data + IndexedDB wrapper =====
+Paste this immediately after Part-4 (before UI logic)
+================================================= -->
+<script>
+/* --------------- SAMPLE DATA --------------- 
+ Note: sample remote video URLs are used for demo.
+ For production use your own secure streaming (HLS/DRM).
+*/
+const sampleVideos = [
+  {
+    id: 'v1',
+    title: 'Sample Movie — The Dawn',
+    category: 'Movie',
+    poster: 'https://placehold.co/900x506?text=Movie+Thumb',
+    src: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
+    desc: `यह एक नायाब फ़िल्म है जिसका सार संक्षेप में यहाँ दिया गया है। कहानी भावनाओं और संघर्ष का एक मिश्रण है — पात्रों के बीच के रिश्तों और चुनौतियों को रोचकता के साथ पेश किया गया है। दृश्यात्मकता, संगीत और अभिनय मिलकर एक सम्मोहक अनुभव बनाते हैं। दर्शक इस फिल्म में जीवन के विविध पहलुओं को महसूस करेंगे और कहानी का अंत कई रहस्य व सोच का विषय छोड़ जाएगा — जिससे चर्चा और फिर एक बार देखने की इच्छा उत्पन्न होगी।`
+  },
+  {
+    id: 'v2',
+    title: 'Short Story — Midnight Tales',
+    category: 'Story',
+    poster: 'https://placehold.co/900x506?text=Story+Thumb',
+    src: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
+    desc: `यह कहानी रात की सरगोशियों से भरी हुई है, जहां हर पात्र अपने अतीत से जूझ रहा होता है। छोटे-बड़े मोड़ों के माध्यम से पाठक/दर्शक एक भावनात्मक सफर पर निकल पड़ता है। संवाद संक्षिप्त पर प्रभावशाली हैं और अंत एक अप्रत्याशित मोड़ छोड़ता है।`
+  },
+  {
+    id: 'v3',
+    title: 'Cinema Clip — City Lights',
+    category: 'Cinema',
+    poster: 'https://placehold.co/900x506?text=Cinema+Thumb',
+    src: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
+    desc: `शहर की रौशनियों और तालों के साथ यह क्लिप एक छोटी पर प्रभावशाली झलक देती है। सिनेमैटिक शॉट्स और धीमा संगीत मिलकर एक खूबसूरत माहौल बनाते हैं।`
+  },
+  {
+    id: 'v4',
+    title: 'Serial Ep1 — The Beginning',
+    category: 'Serial',
+    poster: 'https://placehold.co/900x506?text=Serial+Thumb',
+    src: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
+    desc: `पहला एपिसोड रिश्तों और संघर्षों की नींव रखता है। हर पात्र को परिचय और उनकी प्राथमिक समस्याओं को दिखाया जाता है, जो आगे की कड़ी में परिलक्षित होंगी।`
+  }
+];
+
+/* --------------- STORAGE: IndexedDB wrapper --------------- */
+/* Simple wrapper to store video blobs by id */
+const DB_NAME = 'spefix_videos_db';
+const DB_STORE = 'videos_store';
+let dbPromise = null;
+
+function openDB(){
+  if(dbPromise) return dbPromise;
+  dbPromise = new Promise((resolve,reject)=>{
+    const req = indexedDB.open(DB_NAME,1);
+    req.onupgradeneeded = e => {
+      const db = e.target.result;
+      if(!db.objectStoreNames.contains(DB_STORE)){
+        db.createObjectStore(DB_STORE,{keyPath:'id'});
+      }
+    };
+    req.onsuccess = e => resolve(e.target.result);
+    req.onerror = e => reject(e.target.error);
+  });
+  return dbPromise;
+}
+
+async function saveVideoBlob(id, blob, meta={}){
+  const db = await openDB();
+  return new Promise((resolve,reject)=>{
+    const tx = db.transaction(DB_STORE,'readwrite');
+    const store = tx.objectStore(DB_STORE);
+    const rec = { id, blob, meta, savedAt: Date.now() };
+    const putReq = store.put(rec);
+    putReq.onsuccess = ()=> resolve(true);
+    putReq.onerror = e => reject(e.target.error);
+  });
+}
+
+async function getVideoRecord(id){
+  const db = await openDB();
+  return new Promise((resolve,reject)=>{
+    const tx = db.transaction(DB_STORE,'readonly');
+    const store = tx.objectStore(DB_STORE);
+    const r = store.get(id);
+    r.onsuccess = ()=> resolve(r.result);
+    r.onerror = e => reject(e.target.error);
+  });
+}
+
+async function getAllSavedVideos(){
+  const db = await openDB();
+  return new Promise((resolve,reject)=>{
+    const tx = db.transaction(DB_STORE,'readonly');
+    const store = tx.objectStore(DB_STORE);
+    const req = store.getAll();
+    req.onsuccess = ()=> resolve(req.result || []);
+    req.onerror = e => reject(e.target.error);
+  });
+}
+
+async function deleteSavedVideo(id){
+  const db = await openDB();
+  return new Promise((resolve,reject)=>{
+    const tx = db.transaction(DB_STORE,'readwrite');
+    const store = tx.objectStore(DB_STORE);
+    const r = store.delete(id);
+    r.onsuccess = ()=> resolve(true);
+    r.onerror = e => reject(e.target.error);
+  });
+}
+</script>
+<!-- Paste Part-6 next -->
+<!-- ===== Part 6: JS - UI logic, events, init =====
+Paste this last (after Part-5) and then close file with </body></html>
+================================================= -->
+<script>
+/* -------------- UI & App logic -------------- */
+let currentVideoId = null;
+let currentBlobURL = null;
+let username = localStorage.getItem('spefix_user') || '';
+
+function renderGrid(list = sampleVideos){
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  list.forEach(v=>{
+    const div = document.createElement('div');
+    div.className = 'video-card';
+    const thumb = document.createElement('div');
+    thumb.className = 'thumb aspect-16-9';
+    thumb.innerHTML = `<img src="${v.poster}" alt="${escapeHtml(v.title)}">`;
+    const meta = document.createElement('div');
+    meta.className = 'vmeta';
+    meta.innerHTML = `<div class="vtitle">${escapeHtml(v.title)}</div>
+                      <div style="display:flex;gap:8px;align-items:center;justify-content:space-between">
+                        <div class="category">${v.category}</div>
+                        <div class="muted">HD • 2.4k views</div>
+                      </div>`;
+    div.appendChild(thumb);
+    div.appendChild(meta);
+    div.onclick = ()=> openVideo(v.id);
+    grid.appendChild(div);
+  });
+}
+
+function showView(viewId){
+  document.querySelectorAll('.view').forEach(s=> s.classList.add('hidden'));
+  document.getElementById(viewId).classList.remove('hidden');
+  if(viewId==='downloads') loadDownloads();
+  if(viewId==='home') { document.getElementById('shareOptions').style.display='none'; }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* open video in player (SPA) */
+async function openVideo(id){
+  const video = sampleVideos.find(v=>v.id===id);
+  if(!video) return;
+  currentVideoId = id;
+
+  document.getElementById('videoTitle').innerText = video.title;
+  document.getElementById('videoDesc').innerText = video.desc;
+  document.getElementById('watermarkText').innerText = username ? `User: ${username}` : 'SpeFix Demo';
+
+  const counts = JSON.parse(localStorage.getItem('spefix_counts_'+id) || '{"like":0,"dislike":0}');
+  document.getElementById('likeCount').innerText = counts.like;
+  document.getElementById('dislikeCount').innerText = counts.dislike;
+
+  const rec = await getVideoRecord(id).catch(()=>null);
+  const player = document.getElementById('player');
+  revokeCurrentBlobURL();
+  if(rec && rec.blob){
+    const url = URL.createObjectURL(rec.blob);
+    currentBlobURL = url;
+    document.getElementById('playerSource').src = url;
+    player.load();
+  } else {
+    document.getElementById('playerSource').src = video.src;
+    player.load();
+  }
+
+  renderRelated(video);
+  loadComments();
+  showView('video');
+}
+
+/* render related videos excluding current */
+function renderRelated(video){
+  const relatedGrid = document.getElementById('relatedGrid');
+  relatedGrid.innerHTML = '';
+  const relatedIds = (video.related && video.related.length)? video.related : sampleVideos.map(v=>v.id).filter(i=>i!==video.id);
+  relatedIds.forEach(rid=>{
+    const rv = sampleVideos.find(s=>s.id===rid) || sampleVideos.find(s=>s.id!==video.id);
+    if(!rv) return;
+    const card = document.createElement('div');
+    card.className = 'related-card';
+    card.innerHTML = `<img class="related-thumb" src="${rv.poster}" alt="${escapeHtml(rv.title)}">
+                      <div style="padding:8px"><div style="font-weight:700;font-size:13px">${escapeHtml(rv.title)}</div>
+                      <div style="margin-top:6px"><span class="category">${rv.category}</span></div></div>`;
+    card.onclick = ()=> openVideo(rv.id);
+    relatedGrid.appendChild(card);
+  });
+}
+
+/* Likes / Dislikes handlers */
+document.addEventListener('click', function(e){
+  if(e.target.closest('#likeBtn')){
+    if(!currentVideoId) return;
+    const key = 'spefix_counts_'+currentVideoId;
+    const counts = JSON.parse(localStorage.getItem(key) || '{"like":0,"dislike":0}');
+    counts.like = (counts.like||0) + 1;
+    localStorage.setItem(key, JSON.stringify(counts));
+    document.getElementById('likeCount').innerText = counts.like;
+  }
+  if(e.target.closest('#dislikeBtn')){
+    if(!currentVideoId) return;
+    const key = 'spefix_counts_'+currentVideoId;
+    const counts = JSON.parse(localStorage.getItem(key) || '{"like":0,"dislike":0}');
+    counts.dislike = (counts.dislike||0) + 1;
+    localStorage.setItem(key, JSON.stringify(counts));
+    document.getElementById('dislikeCount').innerText = counts.dislike;
+  }
+});
+
+/* Download behavior: fetch remote file and store blob in IndexedDB */
+document.addEventListener('click', function(e){
+  if(e.target.closest('#downloadBtn')){
+    (async ()=>{
+      if(!currentVideoId) return alert('कृपया पहले वीडियो खोलें');
+      const video = sampleVideos.find(v=>v.id===currentVideoId);
+      if(!video) return;
+      try{
+        await fetchAndStore(video);
+        alert('Video saved locally to site (My Downloads). यह फ़ाइल आपकी डिवाइस की Files/Gallery में नहीं जाएगी।');
+        loadDownloads();
+      }catch(err){
+        console.error(err);
+        alert('Save failed: '+err.message);
+      }
+    })();
+  }
+});
+
+/* fetch video remote and store blob */
+async function fetchAndStore(video){
+  const rec = await getVideoRecord(video.id).catch(()=>null);
+  if(rec && rec.blob){
+    return true;
+  }
+  const res = await fetch(video.src);
+  if(!res.ok) throw new Error('Network error while fetching');
+  const blob = await res.blob();
+  await saveVideoBlob(video.id, blob, {title:video.title,poster:video.poster,category:video.category,src:video.src});
+  return true;
+}
+
+/* My Downloads loading */
+async function loadDownloads(){
+  const arr = await getAllSavedVideos().catch(()=>[]);
+  const grid = document.getElementById('downloadsGrid');
+  grid.innerHTML = '';
+  if(!arr || arr.length===0){
+    grid.innerHTML = '<div class="muted">No downloads yet. Click Download on any video to save it locally (only accessible from this browser).</div>';
+    return;
+  }
+  arr.forEach(item=>{
+    const div = document.createElement('div');
+    div.className = 'video-card';
+    div.innerHTML = `<div class="thumb aspect-16-9"><img src="${item.meta.poster}" alt="${escapeHtml(item.meta.title)}"></div>
+                     <div class="vmeta">
+                       <div class="vtitle">${escapeHtml(item.meta.title)}</div>
+                       <div style="display:flex;gap:8px;align-items:center;justify-content:space-between">
+                         <div class="category">${item.meta.category}</div>
+                         <div><button class="btn download" onclick="playDownloaded('${item.id}')">Play</button>
+                         <button class="btn" onclick="deleteDownloaded('${item.id}')">Delete</button></div>
+                       </div>
+                     </div>`;
+    grid.appendChild(div);
+  });
+}
+
+/* Play downloaded item (from IDB) */
+async function playDownloaded(id){
+  const rec = await getVideoRecord(id);
+  if(!rec) return alert('Saved file missing');
+  revokeCurrentBlobURL();
+  currentBlobURL = URL.createObjectURL(rec.blob);
+  document.getElementById('playerSource').src = currentBlobURL;
+  document.getElementById('player').load();
+  document.getElementById('videoTitle').innerText = rec.meta.title || 'Saved Video';
+  document.getElementById('videoDesc').innerText = 'This video is saved locally in your browser. It will not appear in your device gallery.';
+  renderRelated({ id, related: [] });
+  showView('video');
+}
+
+/* Delete downloaded */
+async function deleteDownloaded(id){
+  if(!confirm('Remove this saved video?')) return;
+  await deleteSavedVideo(id);
+  alert('Deleted from local storage');
+  loadDownloads();
+}
+
+/* Share logic */
+document.addEventListener('click', function(e){
+  if(e.target.closest('#shareBtn')){
+    const so = document.getElementById('shareOptions');
+    so.style.display = so.style.display === 'none'? 'block':'none';
+  }
+});
+function shareWhatsApp(){
+  const url = getCurrentVideoPageLink();
+  const text = encodeURIComponent('देखिए यह वीडियो: '+document.getElementById('videoTitle').innerText + '\n' + url);
+  window.open('https://wa.me/?text='+text,'_blank');
+}
+function copyLink(){
+  const url = getCurrentVideoPageLink();
+  const ta = document.getElementById('copyHelper');
+  ta.value = url;
+  ta.select();
+  document.execCommand('copy');
+  alert('Link copied');
+}
+function getCurrentVideoPageLink(){
+  return location.origin + location.pathname + '#video=' + encodeURIComponent(currentVideoId || '');
+}
+
+/* Comments using localStorage per video */
+function loadComments(){
+  const list = document.getElementById('commentsList');
+  list.innerHTML = '';
+  if(!currentVideoId) return;
+  const key = 'spefix_comments_'+currentVideoId;
+  const arr = JSON.parse(localStorage.getItem(key) || '[]');
+  if(arr.length===0){ list.innerHTML = '<div class="muted">No comments yet.</div>'; return; }
+  arr.forEach(c=>{
+    const div = document.createElement('div');
+    div.className = 'comment-item';
+    div.innerHTML = `<div style="font-weight:700">${escapeHtml(c.user||'Guest')}</div><div style="font-size:13px;margin-top:6px">${escapeHtml(c.text)}</div><div style="font-size:12px;color:var(--muted);margin-top:6px">${new Date(c.at).toLocaleString()}</div>`;
+    list.appendChild(div);
+  });
+}
+function addComment(){
+  if(!currentVideoId) return alert('Open a video first');
+  const txt = document.getElementById('commentText').value.trim();
+  if(!txt) return alert('Enter comment');
+  const key = 'spefix_comments_'+currentVideoId;
+  const arr = JSON.parse(localStorage.getItem(key) || '[]');
+  arr.unshift({user: (localStorage.getItem('spefix_user')||'Guest'), text: txt, at: Date.now()});
+  localStorage.setItem(key, JSON.stringify(arr));
+  document.getElementById('commentText').value = '';
+  loadComments();
+}
+
+/* Profile */
+function openProfile(){ document.getElementById('profileModal').classList.remove('hidden'); }
+function closeProfile(){ document.getElementById('profileModal').classList.add('hidden'); }
+function saveProfile(){
+  const name = document.getElementById('userName').value.trim();
+  if(!name) return alert('Enter name');
+  localStorage.setItem('spefix_user', name);
+  username = name;
+  alert('Saved');
+  closeProfile();
+}
+
+/* Search / filter */
+function filterSearch(){
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  if(!q){ renderGrid(); return; }
+  const filtered = sampleVideos.filter(v=> (v.title+v.category+v.desc).toLowerCase().includes(q) );
+  renderGrid(filtered);
+}
+
+/* small helpers */
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+
+/* revoke blob URL when not needed */
+function revokeCurrentBlobURL(){
+  if(currentBlobURL){
+    try{ URL.revokeObjectURL(currentBlobURL); }catch(e){}
+    currentBlobURL = null;
+  }
+}
+
+/* keyboard / devtools rough blocking (not foolproof) */
+document.addEventListener('keydown', function(e){
+  if(e.keyCode===123 || (e.ctrlKey && e.shiftKey && (e.key==='I' || e.key==='i' || e.key==='J' || e.key==='j')) || (e.ctrlKey && e.key==='u')) {
+    e.preventDefault(); alert('Action blocked');
+  }
+});
+
+/* disable right click and selection on video and thumbs */
+document.addEventListener('contextmenu', function(e){
+  if(e.target.tagName.toLowerCase()==='input' || e.target.tagName.toLowerCase()==='textarea') return;
+  if(e.target.closest('video') || e.target.closest('.thumb') || e.target.closest('.related-card')){
+    e.preventDefault();
+  }
+});
+document.addEventListener('dragstart', function(e){
+  if(e.target.tagName.toLowerCase()==='img' || e.target.closest('video')) e.preventDefault();
+});
+
+/* On load: render grid and setup hash routing for copy links */
+function init(){
+  sampleVideos.forEach((v,i)=> { if(!v.id) v.id = 'v'+(i+1); });
+  renderGrid();
+  const h = location.hash;
+  if(h && h.startsWith('#video=')){
+    const vid = decodeURIComponent(h.split('=')[1] || '');
+    if(vid) setTimeout(()=> openVideo(vid), 400);
+  }
+  setTimeout(()=>{ document.getElementById('notifDot').style.display='block'; }, 2000);
+}
+init();
+
+/* show/hide menu / notifs - simple placeholders */
+function toggleMenu(){ alert('Side menu (add your links)'); }
+function toggleNotif(){ alert('Notifications demo'); }
+
+/* Toggle dark mode */
+function toggleDarkMode(){
+  document.body.classList.toggle('dark');
+}
+
+/* escape on unload */
+window.addEventListener('beforeunload', ()=> revokeCurrentBlobURL());
+</script>
+
+</body>
+</html>
